@@ -28,6 +28,7 @@ This repository contains the code for data preprocessing, model training, infere
 ├── evaluate.py        # DSC and Jaccard index for NIfTI predictions
 ├── compute_dsc.py     # Lesion-level Dice similarity coefficient (DSC)
 ├── compute_hd95.py    # Lesion-level 95th percentile Hausdorff distance (HD95, mm)
+├── statistical_analysis.py  # Statistical tests and confidence intervals
 ├── core/
 │   ├── HiSAM/         # Model: adapted image encoder, prompt generation, mask decoder
 │   ├── sam2/          # SAM 2 / SAM 2.1 model code and configs
@@ -110,6 +111,29 @@ nnUNetv2_plan_and_preprocess -d <DATASET_ID> --verify_dataset_integrity
 nnUNetv2_train <DATASET_ID> 3d_fullres <FOLD>
 nnUNetv2_predict -i <INPUT_DIR> -o <OUTPUT_DIR> -d <DATASET_ID> -c 3d_fullres
 ```
+
+### 6. Statistical analysis
+
+`statistical_analysis.py` runs the statistical tests on per-lesion results (CSV or Excel). All tests are two-sided.
+
+```bash
+# Segmentation performance: one row per lesion, model, and stage with columns
+# institution, lesion_id, model, stage, dsc, hd95, and one column per subgroup variable
+python statistical_analysis.py segmentation --input per_lesion_metrics.csv \
+    --subgroups lesion_type lesion_size bpe hr_status her2_status invasive_upgrade
+
+# Annotation time: one row per lesion with columns (seconds)
+# marking_s, manual_delineation_s, model_processing_s, human_correction_s
+python statistical_analysis.py time --input annotation_time.csv
+```
+
+- Stages 1-3 vs stage 4 within each model and institution: Wilcoxon signed-rank test with Bonferroni correction (P < 0.017).
+- SAM 2.1-L vs nnU-Net v2 at stage 4 on the same test lesions: Wilcoxon signed-rank test.
+- Two subgroups within each model and institution: Mann-Whitney U test.
+- Total annotation time, manual vs model-assisted workflow on the same lesions: Wilcoxon signed-rank test.
+- Normality: Shapiro-Wilk test. 95% confidence intervals of the mean: normal approximation (default) or percentile bootstrap with 10,000 resamples (`--ci bootstrap`).
+
+Result tables are written to `./stats_results/`.
 
 ## Data availability
 
