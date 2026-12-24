@@ -12,7 +12,7 @@ This repository contains the code for data preprocessing, model training, infere
 
 ## Overview
 
-- **Model.** SAM 2.1-L (Hiera-Large backbone) fine-tuned for early postcontrast subtraction breast MRI. Adapters are added to the image encoder, and low-rank adaptation (LoRA; rank 16, alpha 32) is applied to its linear layers.
+- **Model.** SAM 2.1-L (Hiera-Large backbone) fine-tuned for early postcontrast subtraction breast MRI. Lightweight adapters are added to the image encoder, and most pretrained parameters are frozen.
 - **Automatic prompt generation.** Prompt embeddings are generated from the image embeddings by the network itself. No bounding box, point prompt, or other manual prompt is used for training or inference.
 - **2D slice-wise processing.** Volumes are converted to 2D slices for training. At inference, each slice is segmented and the predictions are stacked back into a 3D volume for lesion-level evaluation.
 - **Iterative model-assisted annotation.** Across four stages, a model generated draft masks for predefined batches of new cases, experts corrected them, and the corrected cases were added to the training data before retraining. The same training code is used at every stage with the updated training set.
@@ -35,7 +35,7 @@ This repository contains the code for data preprocessing, model training, infere
 │   ├── datasets.py    # Data augmentation
 │   ├── evaluators.py
 │   ├── networks.py
-│   └── utils.py       # Losses, LoRA, evaluation helpers
+│   └── utils.py       # Losses and evaluation helpers
 └── requirements.txt
 ```
 
@@ -68,9 +68,10 @@ python preprocess.py
 ### 2. Training
 
 ```bash
-accelerate launch train.py --batch_size <N> --epoch <N> --val_freq <N> --adapter --lora
+accelerate launch train.py --batch_size <N> --epoch <N> --val_freq <N> --adapter
 ```
 
+- The model reported in the manuscript was trained with adapters only (`--adapter`); the optional `--lora` flag was not used.
 - Training slices are read from `./data/train/`. In each epoch, lesion-containing and non-lesion slices are sampled at a 1:1 ratio.
 - Augmentation: color jitter (brightness, contrast, saturation ±0.7; hue ±0.5), random rotation (-180° to +180°), and large-scale jitter (scale 0.5-2.0 with cropping or padding to 1024 × 1024).
 - Optimizer: AdamW (learning rate 1e-4; betas 0.9, 0.999), gradient clipping (L2 norm 1.0).
