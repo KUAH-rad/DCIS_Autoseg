@@ -1,0 +1,56 @@
+# ---- Patient data: never commit ----
+data/
+*.dcm
+*.DCM
+*.nii
+*.nii.gz
+*.nrrd
+*.mha
+*.mhd
+*.h5
+*.hdf5
+*.npy
+*.npz
+*.png
+*.jpg
+*.jpeg
+*.tif
+*.tiff
+*.xlsx
+*.xls
+*.csv
+*.tsv
+Dataset*.json
+
+# ---- Model weights and training outputs ----
+weights/
+experiments/
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+runs/
+logs/
+outputs/
+nnUNet_raw/
+nnUNet_preprocessed/
+nnUNet_results/
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*.egg-info/
+.ipynb_checkpoints/
+
+# ---- Environments and secrets ----
+.venv/
+venv/
+env/
+.env
+.env.*
+
+# ---- Editors and OS ----
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

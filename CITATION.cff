@@ -1,0 +1,49 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite it as below."
+type: software
+title: "Automated Segmentation of MRI-Visible Ductal Carcinoma in Situ Using SAM 2.1 and Iterative Model-Assisted Annotation: code"
+abstract: "Code for data preprocessing, model training, inference, and segmentation evaluation for automated segmentation of MRI-visible ductal carcinoma in situ on breast MRI using a SAM 2.1-L-based model."
+authors:
+  - family-names: Ham
+    given-names: Sungwon
+    affiliation: "Korea University Ansan Hospital, Korea University College of Medicine"
+  - family-names: Lee
+    given-names: Ji Young
+    affiliation: "Department of Radiology, Korea University Ansan Hospital, Korea University College of Medicine"
+  - family-names: Seo
+    given-names: Bo Kyoung
+    affiliation: "Department of Radiology, Korea University Ansan Hospital, Korea University College of Medicine"
+    orcid: "https://orcid.org/0000-0002-9512-5361"
+  - family-names: Lee
+    given-names: Jeong Taek
+    affiliation: "Department of Radiology, Korea University Ansan Hospital, Korea University College of Medicine"
+  - family-names: Kwon
+    given-names: Kyoung Eun
+    affiliation: "Korea University Research and Business Foundation, Korea University Ansan Hospital"
+  - family-names: Wang
+    given-names: Shuncong
+    affiliation: "Department of Radiology, University of Cambridge"
+  - family-names: Kim
+    given-names: Chungyeul
+    affiliation: "Department of Pathology, Korea University Guro Hospital, Korea University College of Medicine"
+  - family-names: Bae
+    given-names: Min Sun
+    affiliation: "Department of Radiology, Korea University Ansan Hospital, Korea University College of Medicine"
+  - family-names: Cho
+    given-names: Kyu Ran
+    affiliation: "Department of Radiology, Korea University Anam Hospital, Korea University College of Medicine"
+  - family-names: Woo
+    given-names: Ok Hee
+    affiliation: "Department of Radiology, Korea University Guro Hospital, Korea University College of Medicine"
+  - family-names: Song
+    given-names: Sung Eun
+    affiliation: "Department of Radiology, Korea University Anam Hospital, Korea University College of Medicine"
+keywords:
+  - ductal carcinoma in situ
+  - breast MRI
+  - segmentation
+  - deep learning
+  - Segment Anything Model
+  - nnU-Net
+version: "1.0.0"
+date-released: "2026-12-24"
