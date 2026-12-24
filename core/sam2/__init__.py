@@ -1,5 +1,5 @@
 # Copyright (C) 2024 * Ltd. All rights reserved.
-# author: Sanghyun Jo <shjo.april@gmail.com>
+
 
 import cv2
 import torch
