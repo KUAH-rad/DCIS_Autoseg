@@ -76,7 +76,7 @@ accelerate launch train.py --batch_size <N> --epoch <N> --val_freq <N> --adapter
 - Augmentation: color jitter (brightness, contrast, saturation ±0.7; hue ±0.5), random rotation (-180° to +180°), and large-scale jitter (scale 0.5-2.0 with cropping or padding to 1024 × 1024).
 - Optimizer: AdamW (learning rate 1e-4; betas 0.9, 0.999), gradient clipping (L2 norm 1.0).
 - Loss: 20 × focal loss + Dice loss + IoU-MSE loss.
-- Every `--val_freq` steps the model is evaluated on the slices in `./data/test1/` (see `train.py`). Checkpoints are saved to `./experiments/SAM2.1/` as `last.pth` and `best.pth`.
+- Every `--val_freq` steps the model is evaluated on the slices in `./data/train_random/` (see `train.py`). Checkpoints are saved to `./experiments/SAM2.1/` as `last.pth` and `best.pth`.
 
 ### 3. Inference
 
