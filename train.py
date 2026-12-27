@@ -66,7 +66,7 @@ class DynamicBalancedSegmentationDataset(torch.utils.data.Dataset):
         self.samples = []
         self.refresh()
 
-        if domain in ['test1', 'test2']:
+        if domain in ['train_random', 'test1', 'test2']:
             self.samples = random.sample(self.positive_samples, 100)
             self.transform = None
             print(f"Using {len(self.samples)} positive samples for {domain} dataset.")
@@ -126,7 +126,7 @@ def main():
     writer = SummaryWriter(save_path) if accelerator.is_main_process else None
 
     train_dataset = DynamicBalancedSegmentationDataset('./data', 'train')
-    val_dataset = DynamicBalancedSegmentationDataset('./data', 'test1')
+    val_dataset = DynamicBalancedSegmentationDataset('./data', 'train_random')
 
     val_loader = DataLoader(val_dataset, batch_size=1, shuffle=False, num_workers=4)
 
