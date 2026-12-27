@@ -132,8 +132,8 @@ python statistical_analysis.py time --input annotation_time.csv
 - SAM 2.1-L vs nnU-Net v2 at stage 4 on the same test lesions: Wilcoxon signed-rank test.
 - Two subgroups within each model and institution: Mann-Whitney U test.
 - Total annotation time, manual vs model-assisted workflow on the same lesions: Wilcoxon signed-rank test.
-- Normality: Shapiro-Wilk test. 95% confidence intervals of the mean: normal approximation (default) or percentile bootstrap with 10,000 resamples (`--ci bootstrap`).
-
+- Normality: Shapiro-Wilk test.
+- 95% confidence intervals for mean DSC and HD95: percentile bootstrap with 10,000 resamples at the lesion level (default).
 Result tables are written to `./stats_results/`.
 
 ## Data availability
