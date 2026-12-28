@@ -239,7 +239,7 @@ def main():
     seg.add_argument('--input', required=True)
     seg.add_argument('--subgroups', nargs='*', default=[],
                      help='Columns defining two-level subgroups')
-   seg.add_argument('--ci', choices=['normal', 'bootstrap'], default='bootstrap',
+    seg.add_argument('--ci', choices=['normal', 'bootstrap'], default='bootstrap',
                      help='Method for 95%% confidence intervals of the mean')
     seg.add_argument('--output_dir', default='./stats_results')
     seg.set_defaults(func=analyze_segmentation)
