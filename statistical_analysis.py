@@ -1,10 +1,13 @@
 """
 Statistical analysis of segmentation performance and annotation time.
 
-Two sub-commands:
+Subcommands:
 
     python statistical_analysis.py segmentation --input per_lesion_metrics.csv \
         --subgroups lesion_type lesion_size bpe hr_status her2_status invasive_upgrade
+
+    python statistical_analysis.py conventional --input per_lesion_metrics.csv \
+        --conventional-model SAM2.1-L-conventional --stage4-model SAM2.1-L --expected-cases 50
 
     python statistical_analysis.py time --input annotation_time.csv
 
@@ -16,6 +19,9 @@ Input for `segmentation` (one row per lesion, model, and stage; CSV or Excel):
     A            A001       nnU-Netv2  4      0.74   6.0  mass  ...
 
     Each subgroup column must have exactly two levels (for example mass / NME).
+    The conventional model must have one row per institution and lesion.
+    HD95 inputs must be in millimeters. The conventional command selects the
+    iterative model's Stage 4 rows and requires the same lesion IDs in each arm.
 
 Input for `time` (one row per lesion, times in seconds; CSV or Excel):
 
@@ -190,6 +196,82 @@ def analyze_segmentation(args):
 
 
 # ---------------------------------------------------------------------------
+# Conventional SAM vs Stage 4 SAM (Supplementary Table S2)
+# ---------------------------------------------------------------------------
+
+def analyze_conventional(args):
+    if args.conventional_model == args.stage4_model:
+        raise ValueError('Conventional and Stage 4 model labels must be distinct.')
+    if args.expected_cases is not None and args.expected_cases < 2:
+        raise ValueError('--expected-cases must be at least 2.')
+    if args.resamples < 1 or args.seed < 0:
+        raise ValueError('--resamples must be positive and --seed must be nonnegative.')
+    output_name = 'conventional_vs_stage4.csv'
+    output_path = os.path.join(args.output_dir, output_name)
+    if os.path.exists(output_path):
+        raise FileExistsError(f'Output already exists: {output_path}')
+
+    df = read_table(args.input)
+    key = ['institution', 'lesion_id']
+    required = key + ['model', 'stage'] + METRICS
+    missing = [c for c in required if c not in df.columns]
+    if missing:
+        raise ValueError(f'Missing columns: {missing}')
+    baseline = df.loc[df['model'] == args.conventional_model, key + METRICS].copy()
+    stage4 = df.loc[
+        (df['model'] == args.stage4_model) & (pd.to_numeric(df['stage'], errors='coerce') == 4),
+        key + METRICS,
+    ].copy()
+    for name, frame in (('Conventional', baseline), ('Stage 4', stage4)):
+        if frame.empty:
+            raise ValueError(f'{name}: no lesions match the requested model and stage.')
+        if frame[key].isna().any().any() or frame[key].astype(str).apply(
+            lambda column: column.str.strip().eq('')
+        ).any().any():
+            raise ValueError(f'{name}: institution and lesion IDs must be present.')
+        if frame.duplicated(key).any():
+            raise ValueError(f'{name}: duplicate institution/lesion pairs.')
+        frame[METRICS] = frame[METRICS].apply(pd.to_numeric, errors='raise')
+        if not np.isfinite(frame[METRICS].to_numpy(dtype=float)).all():
+            raise ValueError(f'{name}: finite DSC and HD95 are required for every lesion.')
+        if not frame['dsc'].between(0, 1).all() or (frame['hd95'] < 0).any():
+            raise ValueError(f'{name}: invalid DSC or HD95.')
+    if set(baseline['institution']) != set(stage4['institution']):
+        raise ValueError('Conventional and Stage 4 must have the same institutions.')
+
+    pairs = baseline.merge(stage4, on=key, how='outer', validate='one_to_one',
+                           indicator=True, suffixes=('_conventional', '_stage4'))
+    unmatched = pairs['_merge'] != 'both'
+    if unmatched.any():
+        raise ValueError(f'{int(unmatched.sum())} lesions are missing a conventional or Stage 4 partner.')
+    rows = []
+    for institution, group in pairs.groupby('institution'):
+        group = group.sort_values('lesion_id')
+        n = len(group)
+        if n < 2 or (args.expected_cases is not None and n != args.expected_cases):
+            raise ValueError(f'Institution {institution}: unexpected matched-lesion count {n}.')
+        for metric in METRICS:
+            conventional = group[f'{metric}_conventional'].to_numpy()
+            iterative = group[f'{metric}_stage4'].to_numpy()
+            row = {
+                'institution': institution, 'metric': metric, 'n': n,
+                'conventional_model': args.conventional_model, 'stage4_model': args.stage4_model,
+            }
+            for label, values in (('conventional', conventional), ('stage4', iterative)):
+                mean, lower, upper = mean_ci_bootstrap(values, n_boot=args.resamples, seed=args.seed)
+                row.update({f'{label}_mean': mean, f'{label}_ci_low': lower, f'{label}_ci_high': upper})
+            statistic, p_value = wilcoxon_paired(conventional, iterative)
+            row.update(statistic=statistic, p_value=p_value, significant=bool(p_value < ALPHA),
+                       bootstrap_resamples=args.resamples, bootstrap_seed=args.seed)
+            rows.append(row)
+    os.makedirs(args.output_dir, exist_ok=True)
+    result = pd.DataFrame(rows)
+    result.to_csv(output_path, index=False, mode='x')
+    print(f'\n=== {output_name} ===')
+    print(result.to_string(index=False))
+
+
+# ---------------------------------------------------------------------------
 # Annotation time
 # ---------------------------------------------------------------------------
 
@@ -243,6 +325,16 @@ def main():
                      help='Method for 95%% confidence intervals of the mean')
     seg.add_argument('--output_dir', default='./stats_results')
     seg.set_defaults(func=analyze_segmentation)
+
+    conv = sub.add_parser('conventional', help='Conventional SAM vs Stage 4 SAM (Table S2)')
+    conv.add_argument('--input', required=True)
+    conv.add_argument('--conventional-model', required=True, help='Model label used for conventional SAM in the input')
+    conv.add_argument('--stage4-model', required=True, help='Model label used for iterative SAM in the input')
+    conv.add_argument('--expected-cases', type=int, help='Expected matched test lesions per institution')
+    conv.add_argument('--resamples', type=int, default=10000)
+    conv.add_argument('--seed', type=int, default=0, help='Bootstrap seed for this run')
+    conv.add_argument('--output_dir', default='./stats_results')
+    conv.set_defaults(func=analyze_conventional)
 
     tm = sub.add_parser('time', help='Annotation time analysis')
     tm.add_argument('--input', required=True)
